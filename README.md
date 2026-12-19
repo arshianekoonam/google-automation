@@ -18,6 +18,11 @@ An automated **Gmail-to-Telegram real-time monitor** built specifically for grad
   - Ranks messages into `CRITICAL`, `HIGH`, `NORMAL`, and `IGNORE` tiers.
   - Pre-configured for **Migri / Enter Finland**, **UDI / Søknadsweb**, **Universitaly / Polimi / Polito / Sapienza / UniBo / UniPd**, **NTNU / UiO / UiB**, **Aalto / Helsinki / LUT**, **KTH / Chalmers**, **VFS Global**, **IDP / British Council / ETS**.
   - Filters out promotional webinars and newsletters (`CATEGORY_PROMOTIONS`) unless personal admission or decision phrases appear.
+- **Full Mailbox Agent (Safe Organizer, Cleaner & SMTP Sender)**
+  - **Academic Shield (`src/connectors/imap_manager.py`)**: Automatically protects `.edu`, `.ac.*`, visa/immigration agencies (`Migri`, `UDI`, `VFS`), and target university emails from promotional/spam cleanup—and rescues any protected mail spotted in Spam.
+  - **Dry-Run Cleanup + Interactive Confirmation**: Preview junk/promo clutter and Spam folder items in Telegram or via CLI before archiving, marking read, or trashing.
+  - **Outbound Gmail (`src/connectors/smtp_sender.py`)**: Guided 3-step email composer in Telegram (`✉️ Send Email`) plus CLI `--send` support via Gmail SSL SMTP.
+  - **CLI Mailbox Tool (`python -m src.mail_cli`)**: Inspect mailbox stats, search messages, run safe cleanups, rescue academic mail from Spam, and send emails directly from the terminal.
 - **SQLite Deduplication & Dynamic Rules (`src/storage.py`)**
   - Stores processed `Message-ID`s so you never get duplicate alerts—and never miss emails already opened on your phone.
   - Supports adding/removing custom watched domains, keywords, or ignore patterns directly from Telegram.
@@ -104,7 +109,33 @@ Windows 24/7 Scheduled Task scripts are included under `scripts/` (`install_serv
 | `/rules` | List built-in coverage and custom SQLite rules |
 | `/add_rule domain kth.se` | Add a custom domain, keyword, or ignore rule |
 | `/del_rule 1` | Delete a custom rule by ID or pattern |
+| `/clean` | Open safe dry-run promo & spam cleanup menu (Academic Shield ON) |
+| `/send` | Guided email composer via Gmail SMTP (`smtp.gmail.com`) |
 | `/test_alert` | Preview sample Migri Finland and university admission cards |
+
+All commands are also accessible directly via the collapsible bottom drawer keyboard.
+
+---
+
+## Mailbox Management CLI
+
+```bash
+# Inbox, unread & spam folder counts
+python -m src.mail_cli summary
+
+# Search recent inbox messages
+python -m src.mail_cli search "admissions" --limit 15
+
+# Dry-run promo / spam cleanup preview (skips protected academic emails)
+python -m src.mail_cli clean-preview --mode promos --days 7
+
+# Apply cleanup (trash | archive | mark_read) or rescue protected mail from Spam
+python -m src.mail_cli clean-apply --mode promos --days 7 --action trash
+python -m src.mail_cli rescue-spam
+
+# Send an email from CLI
+python -m src.mail_cli send --to recipient@example.com --subject "Hello" --body "Message text"
+```
 
 ---
 

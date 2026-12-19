@@ -6,6 +6,8 @@ from ..config import Settings
 from .base import EmailConnector, StandbyConnector
 from .gmail_api_connector import GmailApiConnector
 from .imap_connector import ImapConnector
+from .imap_manager import CleanupPlan, EmailHeaderItem, ImapMailboxManager, MailboxSummary
+from .smtp_sender import SmtpSender
 
 
 def create_connector(settings: Settings) -> EmailConnector:
@@ -53,5 +55,10 @@ __all__ = [
     "StandbyConnector",
     "ImapConnector",
     "GmailApiConnector",
+    "ImapMailboxManager",
+    "MailboxSummary",
+    "EmailHeaderItem",
+    "CleanupPlan",
+    "SmtpSender",
     "create_connector",
 ]

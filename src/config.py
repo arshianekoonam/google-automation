@@ -39,6 +39,8 @@ class Settings:
     imap_host: str
     imap_port: int
     imap_mailbox: str
+    smtp_host: str
+    smtp_port: int
     gmail_credentials_file: Path
     gmail_token_file: Path
     poll_interval_seconds: int
@@ -72,6 +74,8 @@ class Settings:
             imap_host=os.getenv("IMAP_HOST", "imap.gmail.com").strip(),
             imap_port=int(os.getenv("IMAP_PORT", "993")),
             imap_mailbox=os.getenv("IMAP_MAILBOX", "INBOX").strip(),
+            smtp_host=os.getenv("SMTP_HOST", "smtp.gmail.com").strip(),
+            smtp_port=int(os.getenv("SMTP_PORT", "465")),
             gmail_credentials_file=resolve_path("GMAIL_CREDENTIALS_FILE", "credentials.json"),
             gmail_token_file=resolve_path("GMAIL_TOKEN_FILE", "token.json"),
             poll_interval_seconds=max(30, int(os.getenv("POLL_INTERVAL_SECONDS", "120"))),
