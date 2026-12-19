@@ -92,21 +92,26 @@ async def run_service(settings: Settings, poll_once_only: bool = False) -> None:
     dp = Dispatcher()
     dp.include_router(build_router(settings, engine))
 
-    poll_task = asyncio.create_task(_background_poll_loop(engine, settings.poll_interval_seconds))
+    poll_task: asyncio.Task[None] | None = None
+    if settings.auto_polling_enabled:
+        poll_task = asyncio.create_task(_background_poll_loop(engine, settings.poll_interval_seconds))
+
     logging.getLogger("google_automation").info(
-        "Started Google Automation | mailbox=%s | backend=%s | configured=%s",
+        "Started Google Automation | mailbox=%s | backend=%s | configured=%s | auto_polling=%s",
         settings.gmail_address,
         connector.backend_name,
         connector.is_configured(),
+        settings.auto_polling_enabled,
     )
     try:
         await dp.start_polling(bot, handle_signals=True)
     finally:
-        poll_task.cancel()
-        try:
-            await poll_task
-        except asyncio.CancelledError:
-            pass
+        if poll_task is not None:
+            poll_task.cancel()
+            try:
+                await poll_task
+            except asyncio.CancelledError:
+                pass
         await bot.session.close()
 
 

@@ -67,16 +67,23 @@ def format_status_message(
     backend_ready: bool,
     poll_interval: int,
     stats: Dict[str, Any],
+    auto_polling_enabled: bool = True,
 ) -> str:
     """Render monitor status for /start and /status."""
-    conn_badge = "✅ <b>Active &amp; Monitoring</b>" if backend_ready else "⏳ <b>Standby (Needs Gmail Auth)</b>"
+    if not backend_ready:
+        conn_badge = "⏳ <b>Standby (Needs Gmail Auth)</b>"
+    elif not auto_polling_enabled:
+        conn_badge = "⏸ <b>Connected — Monitoring Paused (Manual Mode)</b>"
+    else:
+        conn_badge = "✅ <b>Active &amp; Monitoring</b>"
+    poll_line = f"Every {poll_interval}s" if auto_polling_enabled else "Paused (Manual / On-Demand only)"
     lines = [
         "🎓 <b>Google Automation — Academic Mail Monitor</b>",
         "",
         f"📬 <b>Mailbox:</b> <code>{html.escape(mailbox or 'Not set')}</code>",
         f"🔌 <b>Backend:</b> <code>{html.escape(backend_name)}</code>",
         f"📡 <b>State:</b> {conn_badge}",
-        f"⏱ <b>Poll Interval:</b> Every {poll_interval}s",
+        f"⏱ <b>Poll Interval:</b> {poll_line}",
         "",
         f"📊 <b>Processed Emails:</b> {stats.get('total_seen', 0)}",
         f"🔔 <b>Alerts Sent:</b> {stats.get('total_notified', 0)}",

@@ -45,6 +45,7 @@ class Settings:
     gmail_token_file: Path
     poll_interval_seconds: int
     lookback_days: int
+    auto_polling_enabled: bool
     min_notify_priority: Priority
     sqlite_db_path: Path
 
@@ -65,6 +66,8 @@ class Settings:
             return val if val.is_absolute() else (BASE_DIR / val)
 
         owner_raw = os.getenv("TELEGRAM_OWNER_ID", "0").strip()
+        auto_poll_raw = os.getenv("AUTO_POLLING_ENABLED", "true").strip().lower()
+        auto_polling_enabled = auto_poll_raw not in {"0", "false", "no", "off"}
         return cls(
             telegram_bot_token=os.getenv("TELEGRAM_BOT_TOKEN", "").strip(),
             telegram_owner_id=int(owner_raw) if owner_raw.isdigit() else 0,
@@ -80,6 +83,7 @@ class Settings:
             gmail_token_file=resolve_path("GMAIL_TOKEN_FILE", "token.json"),
             poll_interval_seconds=max(30, int(os.getenv("POLL_INTERVAL_SECONDS", "120"))),
             lookback_days=max(1, int(os.getenv("LOOKBACK_DAYS", "7"))),
+            auto_polling_enabled=auto_polling_enabled,
             min_notify_priority=min_priority,
             sqlite_db_path=resolve_path("SQLITE_DB_PATH", "data/google_automation.db"),
         )

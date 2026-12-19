@@ -148,6 +148,7 @@ def build_router(
                 backend_ready=engine.connector.is_configured(),
                 poll_interval=settings.poll_interval_seconds,
                 stats=stats,
+                auto_polling_enabled=settings.auto_polling_enabled,
             ),
             reply_markup=persistent_reply_kb(),
             disable_web_page_preview=True,

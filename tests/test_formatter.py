@@ -44,6 +44,19 @@ def test_format_status_standby_shows_instructions():
     assert "GMAIL_APP_PASSWORD" in txt
 
 
+def test_format_status_paused_monitoring():
+    txt = format_status_message(
+        mailbox="user@gmail.com",
+        backend_name="Gmail IMAP (App Password)",
+        backend_ready=True,
+        poll_interval=120,
+        stats={"total_seen": 5, "total_notified": 0, "total_rules": 0},
+        auto_polling_enabled=False,
+    )
+    assert "Monitoring Paused" in txt
+    assert "Manual" in txt
+
+
 def test_format_recent_alerts_empty():
     txt = format_recent_alerts([])
     assert "No academic/immigration alerts" in txt
