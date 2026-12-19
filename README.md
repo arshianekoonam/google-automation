@@ -50,7 +50,7 @@ Gmail Inbox (IMAP SSL / Gmail API OAuth2)
 ### 1. Clone & Install
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/google-automation.git
+git clone https://github.com/arshianekoonam/google-automation.git
 cd google-automation
 python -m venv .venv
 # Linux/macOS: source .venv/bin/activate
