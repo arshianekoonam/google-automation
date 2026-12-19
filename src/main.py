@@ -13,7 +13,7 @@ from .config import BASE_DIR, Settings
 from .connectors import GmailApiConnector, create_connector
 from .monitor_engine import MonitorEngine
 from .storage import MonitorStorage
-from .telegram_app import create_bot_and_dispatcher
+from .telegram_app import build_router
 
 
 def configure_logging() -> None:
@@ -48,17 +48,17 @@ async def run_service(settings: Settings, poll_once_only: bool = False) -> None:
     connector = create_connector(settings)
     classifier = EmailClassifier(min_notify_priority=settings.min_notify_priority)
 
-    from aiogram import Bot
+    from aiogram import Bot, Dispatcher
     from aiogram.client.default import DefaultBotProperties
     from aiogram.enums import ParseMode
 
-    notify_bot = Bot(
+    bot = Bot(
         token=settings.telegram_bot_token,
         default=DefaultBotProperties(parse_mode=ParseMode.HTML),
     )
 
     async def send_telegram_alert(html_text: str) -> None:
-        await notify_bot.send_message(
+        await bot.send_message(
             chat_id=settings.telegram_owner_id,
             text=html_text,
             disable_web_page_preview=True,
@@ -77,17 +77,11 @@ async def run_service(settings: Settings, poll_once_only: bool = False) -> None:
             summary = await engine.poll_once()
             logging.getLogger("google_automation").info("Single poll summary: %s", summary)
         finally:
-            await notify_bot.session.close()
+            await bot.session.close()
         return
 
-    bot, dp = await create_bot_and_dispatcher(settings.telegram_bot_token, settings, engine)
-    # Reuse the unified Bot session cleanly
-    await notify_bot.session.close()
-    engine.notify_fn = lambda txt: bot.send_message(
-        chat_id=settings.telegram_owner_id,
-        text=txt,
-        disable_web_page_preview=True,
-    )
+    dp = Dispatcher()
+    dp.include_router(build_router(settings, engine))
 
     poll_task = asyncio.create_task(_background_poll_loop(engine, settings.poll_interval_seconds))
     logging.getLogger("google_automation").info(

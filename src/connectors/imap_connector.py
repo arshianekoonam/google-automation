@@ -49,7 +49,7 @@ class ImapConnector(EmailConnector):
             if status != "OK":
                 raise RuntimeError(f"Unable to select IMAP folder: {self.mailbox_folder}")
 
-            search_status, data = conn.uid("search", None, "SINCE", since_date)
+            search_status, data = conn.uid("SEARCH", "SINCE", since_date)
             if search_status != "OK" or not data or not data[0]:
                 return []
 

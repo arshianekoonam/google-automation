@@ -105,6 +105,15 @@ def parse_rfc822_bytes(raw_bytes: bytes, raw_uid: Optional[str] = None) -> Email
     )
 
 
+def _decode_part_text(part: StdEmailMessage) -> str:
+    """Safely decode a single MIME part payload into UTF-8 text."""
+    payload = part.get_payload(decode=True)
+    if not isinstance(payload, (bytes, bytearray)):
+        return ""
+    charset = part.get_content_charset() or "utf-8"
+    return bytes(payload).decode(charset, errors="replace")
+
+
 def _extract_body_and_attachments(msg: StdEmailMessage) -> Tuple[str, List[str]]:
     """Extract clean body text (prefer text/plain over HTML) and attachment names."""
     plain_parts: List[str] = []
@@ -121,20 +130,16 @@ def _extract_body_and_attachments(msg: StdEmailMessage) -> Tuple[str, List[str]]
             if disposition == "attachment":
                 continue
             ctype = part.get_content_type()
-            payload = part.get_payload(decode=True)
-            if not payload:
+            decoded = _decode_part_text(part)
+            if not decoded:
                 continue
-            charset = part.get_content_charset() or "utf-8"
-            decoded = payload.decode(charset, errors="replace")
             if ctype == "text/plain":
                 plain_parts.append(decoded)
             elif ctype == "text/html":
                 html_parts.append(decoded)
     else:
-        payload = msg.get_payload(decode=True)
-        if payload:
-            charset = msg.get_content_charset() or "utf-8"
-            decoded = payload.decode(charset, errors="replace")
+        decoded = _decode_part_text(msg)
+        if decoded:
             if msg.get_content_type() == "text/html":
                 html_parts.append(decoded)
             else:
