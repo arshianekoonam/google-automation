@@ -51,6 +51,7 @@ async def run_service(settings: Settings, poll_once_only: bool = False) -> None:
     from aiogram import Bot, Dispatcher
     from aiogram.client.default import DefaultBotProperties
     from aiogram.enums import ParseMode
+    from aiogram.types import MenuButtonDefault
 
     bot = Bot(
         token=settings.telegram_bot_token,
@@ -79,6 +80,14 @@ async def run_service(settings: Settings, poll_once_only: bool = False) -> None:
         finally:
             await bot.session.close()
         return
+
+    # Remove hamburger slash-menu button so the collapsible ReplyKeyboardMarkup drawer is primary
+    try:
+        await bot.delete_my_commands()
+        await bot.set_chat_menu_button(menu_button=MenuButtonDefault())
+        await bot.set_chat_menu_button(chat_id=settings.telegram_owner_id, menu_button=MenuButtonDefault())
+    except Exception as exc:
+        logging.getLogger("google_automation").warning("Could not reset menu button: %s", exc)
 
     dp = Dispatcher()
     dp.include_router(build_router(settings, engine))
